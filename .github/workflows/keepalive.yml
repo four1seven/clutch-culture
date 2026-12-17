@@ -1,0 +1,12 @@
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: '17 14 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sf "https://fczckkuefqfmenzlozpj.supabase.co/rest/v1/cc_docs?select=id&limit=1" \
+            -H "apikey: sb_publishable_cPkjUcsWS7ly7GiW3Xo1Vg_tQSay6i3" -o /dev/null -w "%{http_code}\n"
