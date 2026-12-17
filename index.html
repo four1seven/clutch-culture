@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Clutch Culture</title>
 <script src="supabase.js"></script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -427,6 +427,12 @@ input,select,textarea{font-size:15px;min-height:38px;padding:7px 10px;border-rad
 #auth[hidden]{display:none}#auth{position:fixed;inset:0;z-index:50;background:var(--bg,#0a0a0c);display:grid;place-items:center;padding:24px}
 .authc{width:min(360px,100%);text-align:center}.authc img{width:72px;height:72px;border-radius:50%}.authc h1{font-family:'Saira Condensed',sans-serif;font-style:italic;font-size:26px;margin:10px 0 2px}
 .authc form{text-align:left;margin-top:18px}.authmsg{font-size:13px;color:var(--warn,#ff7a6b);margin:10px 0 0}
+
+/* iOS: no auto-zoom on inputs, no sideways overflow */
+input,select,textarea,.sbox input{font-size:16px!important}
+html,body{max-width:100%;overflow-x:hidden}
+main,#view,.card,.tbl,.prof{min-width:0;max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 </head>
 <body>
