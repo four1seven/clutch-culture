@@ -433,6 +433,12 @@ input,select,textarea,.sbox input{font-size:16px!important}
 html,body{max-width:100%;overflow-x:hidden}
 main,#view,.card,.tbl,.prof{min-width:0;max-width:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* Home-screen app: keep header below the iPhone status bar */
+.top{padding-top:calc(8px + env(safe-area-inset-top))}
+.stabs{top:calc(48px + env(safe-area-inset-top))}
+#auth{padding-top:calc(24px + env(safe-area-inset-top))}
+.panel{max-height:calc(100dvh - env(safe-area-inset-top) - 12px)}
 </style>
 </head>
 <body>
