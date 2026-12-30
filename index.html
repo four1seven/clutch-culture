@@ -439,6 +439,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .stabs{top:calc(48px + env(safe-area-inset-top))}
 #auth{padding-top:calc(24px + env(safe-area-inset-top))}
 .panel{max-height:calc(100dvh - env(safe-area-inset-top) - 12px)}
+form[data-form=log] .lf{display:none}
+form[data-t=feed] .lf-feed,form[data-t=refuse] .lf-refuse,form[data-t=shed] .lf-shed,form[data-t=weigh] .lf-weigh{display:block}
 </style>
 </head>
 <body>
@@ -864,7 +866,10 @@ function quickSheet(s){const lf=lastFeed(s),prey=lf&&lf.prey?lf.prey:'';
 function openSheet(h){$('#panel').innerHTML=h;$('#sheet').hidden=false;const f=$('#panel input,#panel select');if(f)f.focus()}
 function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML=''}
 const head=t=>`<div class="row between"><h2>${esc(t)}</h2><button type="button" class="ghost" data-act="close">Close</button></div>`;
-function geneRow(x={}){const t=x.t||CAT[x.g]||'r';return`<div class="generow"><input name="gg" list="genelist" placeholder="Gene" value="${esc(x.g||'')}" data-ch="gname"><select name="gs" data-t="${t}">${ST[t].map(([k,l])=>`<option value="${k}"${x.s===k?' selected':''}>${l}</option>`).join('')}</select><button type="button" data-act="rmGene" aria-label="Remove gene">×</button></div>`}
+function geneOpts(cur){const all=[...new Set([...Object.keys(CAT),...S.snakes.flatMap(s=>(s.genes||[]).map(g=>g.g))])].sort((a,b)=>(GOAL.includes(b)-GOAL.includes(a))||a.localeCompare(b));if(cur&&!all.includes(cur))all.unshift(cur);
+ const goal=all.filter(g=>GOAL.includes(g)),rest=all.filter(g=>!GOAL.includes(g));
+ return`<option value=""${cur?'':' selected'}>Pick a gene</option><optgroup label="Project genes">${goal.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('')}</optgroup><optgroup label="Other genes">${rest.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('')}</optgroup><option value="__other">Other (type it)…</option>`}
+function geneRow(x={}){const t=x.t||CAT[x.g]||'r';return`<div class="generow"><select name="gg" data-ch="gname">${geneOpts(x.g)}</select><select name="gs" data-t="${t}">${ST[t].map(([k,l])=>`<option value="${k}"${x.s===k?' selected':''}>${l}</option>`).join('')}</select><button type="button" data-act="rmGene" aria-label="Remove gene">×</button></div>`}
 function snakeForm(s={}){openSheet(`<form data-form="snake" data-id="${esc(s.id||'')}">${head(s.id?'Edit snake':'Add snake')}
  <label for="fn">Name</label><input id="fn" name="name" required value="${esc(s.name||'')}" placeholder="Name or tub number">
  <div class="grid2"><div><label>Sex</label><select name="sex">${[['F','Female'],['M','Male'],['U','Unsexed']].map(([k,l])=>`<option value="${k}"${s.sex===k?' selected':''}>${l}</option>`).join('')}</select></div>
@@ -872,7 +877,7 @@ function snakeForm(s={}){openSheet(`<form data-form="snake" data-id="${esc(s.id|
  <div><label>Hatch date</label><input type="date" name="hatch" value="${esc(s.hatch||'')}"></div><div><label>Weight (g)</label><input type="number" name="weight" min="0" value="${esc(s.weight||'')}"></div></div>
  <label>Photo</label>${assets?`${s.photo?`<img class="photoprev" src="${esc(pic(s.photo))}" alt=""><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;color:var(--ink);font-weight:500"><input type="checkbox" name="rmphoto" style="width:22px;min-height:22px"> Remove photo</label>`:''}<input type="file" name="photo" accept="image/*">`:'<p class="muted small" style="margin:0">Photos can be added when you open the app on claude.ai.</p>'}
  <label>Genes</label><div id="genes">${(s.genes||[]).map(geneRow).join('')}</div><button type="button" data-act="addGene">Add gene</button>
- <div class="grid2"><div><label>Axanthic line</label><input name="line" value="${esc(s.line||'')}" placeholder="VPI"></div><div><label>Clutch Culture ID</label><input name="cid" value="${esc(s.cid||'')}" placeholder="Auto when Owned"></div><div><label>Breeder's ID</label><input name="tag" value="${esc(s.tag||'')}"></div>
+ <div class="grid2"><div><label>Axanthic line</label><select name="line">${['','VPI','TSK','Jolliff','MJ','Other'].concat(s.line&&!['VPI','TSK','Jolliff','MJ','Other'].includes(s.line)?[s.line]:[]).map(v=>`<option value="${esc(v)}"${(s.line||'')===v?' selected':''}>${v||'None / unknown'}</option>`).join('')}</select></div><div><label>Clutch Culture ID</label><input name="cid" value="${esc(s.cid||'')}" placeholder="Auto when Owned"></div><div><label>Breeder's ID</label><input name="tag" value="${esc(s.tag||'')}"></div>
  <div><label>Breeding target (g)</label><input type="number" name="target" min="0" value="${esc(s.target||'')}" placeholder="1500 F / 700 M"></div></div>
  ${(()=>{const og=origOf(s);return`<div class="fsec" data-og="${og}"><div class="fsh">Value &amp; origin</div>
  <div class="grid2"><div><label>Origin</label><select name="origin" data-ch="origin"><option value="bought"${og==='bought'?' selected':''}>Bought</option><option value="bred"${og==='bred'?' selected':''}>Bred by us</option></select></div><div><label>Retail value ($)</label><input type="number" name="retail" min="0" inputmode="numeric" value="${esc(s.retail||'')}" placeholder="What it would sell for"></div>
@@ -884,16 +889,27 @@ function snakeForm(s={}){openSheet(`<form data-form="snake" data-id="${esc(s.id|
  <datalist id="snakelist">${S.snakes.filter(x=>x.id!==s.id).map(x=>`<option value="${esc(dname(x))}">`).join('')}</datalist>
  <label>Notes</label><textarea name="notes">${esc(s.notes||'')}</textarea>
  <div class="row" style="margin-top:14px"><button class="primary" type="submit">Save</button></div></form>`)}
-function logForm(id,type){openSheet(`<form data-form="log">${head('Add entry')}
- <label>Snake</label><select name="snake" required>${S.snakes.map(s=>`<option value="${esc(s.id)}"${s.id===id?' selected':''}>${esc(dname(s))}</option>`).join('')}</select>
- <div class="grid2"><div><label>Date</label><input type="date" name="date" value="${today()}" required></div><div><label>Type</label><select name="type">${[['feed','Fed'],['refuse','Refused'],['weigh','Weighed'],['blue','In blue'],['shed','Shed'],['note','Note']].map(([k,l])=>`<option value="${k}"${type===k?' selected':''}>${l}</option>`).join('')}</select></div></div>
- <div class="grid2"><div><label>Prey</label><input name="prey" placeholder="Small rat, F/T"></div><div><label>Weight (g)</label><input type="number" name="weight" min="0"></div></div>
+const PREY={type:['Rat','Mouse','African soft-fur','Chick','Other'],size:['Pinky','Fuzzy','Hopper','Weaned','Small','Medium','Large','X-Large','Jumbo'],state:['Frozen/thawed','Live','Pre-killed'],qty:['1','2','3','4']};
+const REFUSE=['Not interested','Struck and dropped it','Pre-shed / in blue','Breeding season','Stressed / new arrival','Other'];
+const SHEDQ=['One piece','In pieces','Stuck shed','Retained eye caps'];
+const opts=(arr,cur)=>arr.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+function preyStr(o){if(!o.preySize&&!o.preyType)return o.prey||'';return`${o.preyQty&&o.preyQty!=='1'?o.preyQty+' × ':''}${o.preySize||''} ${o.preyType==='Other'?'':(o.preyType||'').toLowerCase()}${o.preyState?', '+(o.preyState==='Frozen/thawed'?'F/T':o.preyState.toLowerCase()):''}`.replace(/\s+/g,' ').trim()}
+function logForm(id,type){const s=byId(id)||S.snakes[0];const lf=s?lastFeed(s):null;const t=type||'feed';
+ openSheet(`<form data-form="log" data-t="${t}">${head('Add entry')}
+ <label>Snake</label><select name="snake" required data-ch="logsnake">${S.snakes.filter(x=>x.status!=='Sold').map(x=>`<option value="${esc(x.id)}"${x.id===(s&&s.id)?' selected':''}>${esc(dname(x))}</option>`).join('')}</select>
+ <div class="grid2"><div><label>Date</label><input type="date" name="date" value="${today()}" required></div><div><label>Type</label><select name="type" data-ch="logtype">${[['feed','Fed'],['refuse','Refused'],['weigh','Weighed'],['blue','In blue'],['shed','Shed'],['note','Note']].map(([k,l])=>`<option value="${k}"${t===k?' selected':''}>${l}</option>`).join('')}</select></div></div>
+ <div class="lf lf-feed"><div class="grid2"><div><label>Prey</label><select name="preyType">${opts(PREY.type,lf&&lf.preyType||'Rat')}</select></div><div><label>Size</label><select name="preySize">${opts(PREY.size,lf&&lf.preySize||'Fuzzy')}</select></div>
+ <div><label>How</label><select name="preyState">${opts(PREY.state,lf&&lf.preyState||'Frozen/thawed')}</select></div><div><label>How many</label><select name="preyQty">${opts(PREY.qty,lf&&lf.preyQty||'1')}</select></div></div>
+ ${lf&&lf.prey?`<p class="muted small" style="margin:6px 0 0">Last meal: ${esc(lf.prey)}</p>`:''}</div>
+ <div class="lf lf-refuse"><label>Why</label><select name="reason">${opts(REFUSE,'Not interested')}</select></div>
+ <div class="lf lf-shed"><label>Shed quality</label><select name="quality">${opts(SHEDQ,'One piece')}</select></div>
+ <div class="lf lf-feed lf-weigh"><label>Weight (g)</label><input type="number" name="weight" min="0" inputmode="numeric" placeholder="${S.snakes.length&&s&&weight(s)?'Last: '+weight(s).w+'g':''}"></div>
  <label>Notes</label><input name="notes" placeholder="Optional">
  <div class="row" style="margin-top:14px"><button class="primary" type="submit">Save</button></div></form>`)}
 function pairForm(p={}){const sel=(sex,v)=>S.snakes.filter(s=>s.sex===sex||s.sex==='U').map(s=>`<option value="${esc(s.id)}"${v===s.id?' selected':''}>${esc(dname(s))}</option>`).join('');const d=(n,l)=>`<div><label>${l}</label><input type="date" name="${n}" value="${esc(p[n]||'')}"></div>`;
  openSheet(`<form data-form="pair" data-id="${esc(p.id||'')}">${head(p.id?'Edit pairing':'Add pairing')}
  <div class="grid2"><div><label>Male</label><select name="male" required><option value="">Pick</option>${sel('M',p.male)}</select></div><div><label>Female</label><select name="female" required><option value="">Pick</option>${sel('F',p.female)}</select></div>
- <div><label>Season</label><input name="season" value="${esc(p.season||'')}" placeholder="2028-29"></div><div><label>Status</label><select name="status">${PSTEP.map(x=>`<option${(p.status||'Planned')===x?' selected':''}>${x}</option>`).join('')}</select></div>
+ <div><label>Season</label><select name="season">${(()=>{const y0=new Date().getFullYear()-1;const L=Array.from({length:8},(_,i)=>`${y0+i}-${String((y0+i+1)%100).padStart(2,'0')}`);if(p.season&&!L.includes(p.season))L.unshift(p.season);const cur=p.season||`${new Date().getFullYear()+1}-${String((new Date().getFullYear()+2)%100).padStart(2,'0')}`;return L.map(v=>`<option${v===cur?' selected':''}>${v}</option>`).join('')})()}</select></div><div><label>Status</label><select name="status">${PSTEP.map(x=>`<option${(p.status||'Planned')===x?' selected':''}>${x}</option>`).join('')}</select></div>
  ${d('intro','First intro')}${d('ovul','Ovulation')}${d('shed','Pre-lay shed')}${d('laid','Eggs laid')}
  <div><label>Good eggs</label><input type="number" name="eggs" min="0" value="${esc(p.eggs||'')}"></div><div><label>Slugs</label><input type="number" name="slugs" min="0" value="${esc(p.slugs||'')}"></div>
  <div><label>Clutch ID</label><input name="cid" value="${esc(p.cid||'')}" placeholder="Auto when laid"></div>${d('hatch','Hatch date')}<div><label>Hatched</label><input type="number" name="hatched" min="0" value="${esc(p.hatched||'')}"></div></div>
@@ -905,9 +921,10 @@ async function shrink(file){try{const url=URL.createObjectURL(file);const img=aw
  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file}catch(e){return file}}
 async function uploadPhoto(file){if(!assets)throw{code:'not_granted'};const b=await shrink(file);const t=['image/jpeg','image/png','image/webp','image/gif'].includes(b.type)?b.type:'image/jpeg';const r=await assets.upload(b,{type:t});return r.id}
 function moneyForm(k){openSheet(`<form data-form="money">${head(k==='sale'?'Add sale':'Add expense')}
- <div class="grid2"><div><label>Type</label><select name="kind"><option value="sale"${k==='sale'?' selected':''}>Sale</option><option value="expense"${k!=='sale'?' selected':''}>Expense</option></select></div><div><label>Date</label><input type="date" name="date" value="${today()}" required></div>
+ <div class="grid2"><div><label>Type</label><select name="kind" data-ch="mkind"><option value="sale"${k==='sale'?' selected':''}>Sale</option><option value="expense"${k!=='sale'?' selected':''}>Expense</option></select></div><div><label>Date</label><input type="date" name="date" value="${today()}" required></div>
  <div><label>Amount ($)</label><input type="number" name="amount" min="0" step="0.01" required></div><div><label>Snake (optional)</label><select name="snake"><option value="">None</option>${S.snakes.map(s=>`<option value="${esc(s.id)}">${esc(dname(s))}</option>`).join('')}</select></div></div>
- <label>What for</label><input name="desc" placeholder="Rats, tubs, baby sold to..." required>
+ <label>Category</label><select name="cat">${(k==='sale'?['Baby sale','Adult sale','Other sale']:['Feeders','Supplies / tubs / rack','Snake purchase','Shed test','Shipping','Vet','Other']).map(v=>`<option>${v}</option>`).join('')}</select>
+ <label>Details (optional)</label><input name="desc" placeholder="Who it went to, how many rats...">
  <div class="row" style="margin-top:14px"><button class="primary" type="submit">Save</button></div></form>`)}
 function ledger(){const M=S.money.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
  openSheet(`<div>${head('Ledger')}${M.length?M.map(m=>`<div class="log"><div class="d">${esc(fds(m.date))}</div><div style="flex:1"><b>${m.kind==='sale'?'+':'-'}${esc(usd(+m.amount||0))}</b> · ${esc(m.desc||'')}${m.snake?`<div class="muted small" style="margin-top:4px">${nmav(m.snake,'sm')}</div>`:''}</div><button class="ghost danger small" data-act="delMoney" data-id="${esc(m.id)}">Delete</button></div>`).join(''):'<p class="muted">No entries yet.</p>'}</div>`)}
@@ -936,14 +953,19 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   let photo=rm?'':(prev?.photo||'');if(file){const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Uploading photo...';try{photo=await uploadPhoto(file)}catch(err){btn.disabled=false;btn.textContent='Save';toast(err?.code==='too_large'?'That photo is too big':err?.code==='unsupported_type'?'That photo type is not supported':'Photo upload failed. Try again.');return}}
   if(rm&&prev?.photo&&assets&&!S.photos.some(p=>p.asset===prev.photo)){try{await assets.delete(prev.photo)}catch(err){}}
   const body=clean({...o,photo,gg:undefined,gs:undefined,weight:num('weight'),price:num('price'),target:num('target'),created:prev?.created||Date.now()});body.genes=genes;for(const k of['sire','dam']){const v=(o[k]||'').trim();const m=S.snakes.find(x=>dname(x)===v);delete body[k];delete body[k+'Id'];if(m)body[k+'Id']=m.id;else if(v)body[k]=v}if(file&&photo)body._newPhoto=photo;if(!body.cid&&(body.status==='Owned'||body.status==='Holdback'))body.cid=nextCid(body.sex);delete body.gg;delete body.gs;const np=body._newPhoto;delete body._newPhoto;const sid=await save('snakes',id,body);if(np){if(sid)await save('photos',null,{snake:sid,asset:np,date:today(),created:Date.now()})}toast('Snake saved')}
- if(k==='log'){await save('logs',null,clean({...o,weight:num('weight'),created:Date.now()}));toast('Entry saved')}
+ if(k==='log'){const t=o.type;const r={snake:o.snake,date:o.date,type:t,weight:num('weight'),notes:o.notes,created:Date.now()};
+  if(t==='feed'){Object.assign(r,{preyType:o.preyType,preySize:o.preySize,preyState:o.preyState,preyQty:o.preyQty});r.prey=preyStr(r)}
+  if(t==='refuse')r.notes=[o.reason,o.notes].filter(Boolean).join(' · ');
+  if(t==='shed')r.notes=[o.quality,o.notes].filter(Boolean).join(' · ');
+  if(t!=='feed'&&t!=='weigh')delete r.weight;
+  await save('logs',null,clean(r));toast('Entry saved')}
  if(k==='photo'){const file=f.querySelector('input[name=photo]').files[0];if(!file)return;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Uploading...';let asset;
   try{asset=await uploadPhoto(file)}catch(err){btn.disabled=false;btn.textContent='Save photo';toast(err?.code==='too_large'?'That photo is too big':'Photo upload failed. Try again.');return}
   await save('photos',null,clean({snake:id,asset,date:o.date||today(),caption:o.caption,created:Date.now()}));const sn=byId(id);if(o.prof||!sn.photo)await setProfile(id,asset);toast('Photo saved')}
  if(k==='genepic'){const g=f.dataset.g;const file=f.querySelector('input[name=photo]').files[0];if(!file)return;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Uploading...';let asset;try{asset=await uploadPhoto(file)}catch(err){btn.disabled=false;btn.textContent='Save headshot';toast('Photo upload failed. Try again.');return}
   await save('photos',null,{gene:g,asset,date:today(),created:Date.now()});toast('Headshot saved')}
  if(k==='kids'){await addKidsSubmit(o)}
- if(k==='money'){await save('money',null,clean({...o,amount:num('amount'),created:Date.now()}));toast('Saved to the fund')}
+ if(k==='money'){o.desc=[o.cat,o.desc].filter(Boolean).join(': ');await save('money',null,clean({...o,amount:num('amount'),created:Date.now()}));toast('Saved to the fund')}
  if(k==='goal'){await saveGoal({goal:num('goal'),male:o.male});toast('Goal saved')}
  if(k==='pair'){const prev=id?S.pairs.find(p=>p.id===id):null;const pb=clean({...o,eggs:num('eggs'),slugs:num('slugs'),hatched:num('hatched'),created:prev?.created||Date.now()});if(!pb.cid&&prev?.cid)pb.cid=prev.cid;if(!pb.cid&&pb.laid)pb.cid=nextClutch(pb.laid);await save('pairs',id,pb);toast('Pairing saved')}
  closeSheet()});
@@ -970,7 +992,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='viewPhoto')viewPhoto(id);
  else if(a==='setProf'){const p=S.photos.find(x=>x.id===id);await setProfile(p.snake,p.asset);closeSheet();toast('Profile picture set')}
  else if(a==='delPhoto')arm(b,async()=>{const p=S.photos.find(x=>x.id===id);if(!p)return;await del('photos',id);const sn=byId(p.snake);if(sn&&sn.photo===p.asset){const nx=photosFor(p.snake).find(x=>x.id!==id);await setProfile(p.snake,nx?nx.asset:'')}if(assets){try{await assets.delete(p.asset)}catch(err){}}closeSheet();toast('Photo deleted')});
- else if(a==='qlog'){const s=byId(id),t=b.dataset.type,lf=lastFeed(s);b.disabled=true;try{await save('logs',null,clean({snake:id,date:today(),type:t,prey:t==='feed'&&lf?lf.prey:'',created:Date.now()}));closeSheet();toast(t==='feed'?'Feed logged':t==='refuse'?'Refusal logged':t==='blue'?'Marked in blue':'Shed logged')}catch(err){b.disabled=false}}
+ else if(a==='qlog'){const s=byId(id),t=b.dataset.type,lf=lastFeed(s);b.disabled=true;try{await save('logs',null,clean({snake:id,date:today(),type:t,prey:t==='feed'&&lf?lf.prey:'',...(t==='feed'&&lf?{preyType:lf.preyType,preySize:lf.preySize,preyState:lf.preyState,preyQty:lf.preyQty}:{}),created:Date.now()}));closeSheet();toast(t==='feed'?'Feed logged':t==='refuse'?'Refusal logged':t==='blue'?'Marked in blue':'Shed logged')}catch(err){b.disabled=false}}
  else if(a==='qform'){closeSheet();logForm(id,b.dataset.type)}
  else if(a==='theme')themeSheet();
  else if(a==='signOut'){closeSheet();signOut()}
@@ -1012,12 +1034,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 });
 document.addEventListener('input',e=>{const v=e.target.dataset?.q;if(!v)return;UI.q[v]=e.target.value;const box=e.target.closest('#view');box.querySelectorAll('.r[data-s]').forEach(r=>{r.hidden=!qhit(v,r.dataset.s)})});
 document.addEventListener('change',e=>{const c=e.target.dataset.ch;if(!c)return;
+ if(c==='mkind'){const f=e.target.form;f.cat.innerHTML=(e.target.value==='sale'?['Baby sale','Adult sale','Other sale']:['Feeders','Supplies / tubs / rack','Snake purchase','Shed test','Shipping','Vet','Other']).map(v=>`<option>${v}</option>`).join('')}
+ if(c==='logtype'){e.target.form.dataset.t=e.target.value}
+ if(c==='logsnake'){const f=e.target.form,s=byId(e.target.value),lf=s&&lastFeed(s);if(lf){for(const k of ['preyType','preySize','preyState','preyQty'])if(lf[k]&&f[k])f[k].value=lf[k]}}
  if(c==='origin'){const sec=e.target.closest('.fsec');if(sec)sec.dataset.og=e.target.value}
  if(c==='season'){UI.season=e.target.value;render()}
  if(c==='mate'){UI.mate=UI.mate||{};UI.mate[e.target.dataset.id]=e.target.value;UI.allOut=null;render()}
  if(c==='logFilter'){UI.logFilter=e.target.value;render()}
  if(c==='om'){UI.odds.m=e.target.value;render()}if(c==='of'){UI.odds.f=e.target.value;render()}
  if(c==='eggs'){UI.odds.eggs=Math.max(1,Math.min(15,+e.target.value||6));render()}
+ if(c==='gname'&&e.target.value==='__other'){const n=(prompt('Gene name')||'').trim();if(n){const o=document.createElement('option');o.textContent=n;o.selected=true;e.target.insertBefore(o,e.target.lastElementChild)}else e.target.value=''}
  if(c==='gname'){const g=e.target.value.trim(),sel=e.target.parentElement.querySelector('select');const t=CAT[g]||sel.dataset.t;if(t!==sel.dataset.t){sel.dataset.t=t;sel.innerHTML=ST[t].map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^cc-([fmu]\d+|\d\d-\d\d-\d\d)$/i.test(h)){UI.deep=h.toLowerCase();checkDeep();return}if(['snakes','log','pairings','odds'].includes(h)){UI.v=h}else UI.v='home';UI.snake=null;render()});
