@@ -441,11 +441,53 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .panel{max-height:calc(100dvh - env(safe-area-inset-top) - 12px)}
 form[data-form=log] .lf{display:none}
 form[data-t=feed] .lf-feed,form[data-t=refuse] .lf-refuse,form[data-t=shed] .lf-shed,form[data-t=weigh] .lf-weigh{display:block}
+
+/* sale card */
+#printArea{position:fixed;inset:0;z-index:40;overflow:auto;background:#d9dce1;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
+#printArea[hidden]{display:none}body.pa-open{overflow:hidden}
+.pa-bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;position:sticky;top:0;z-index:2}
+.pa-bar button{background:#fff;color:#121316;border:1px solid #c9ced4}.pa-bar .primary{background:#121316;color:#fff}
+.pa-cards{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pa-tip{font-size:12px;color:#555;text-align:center;max-width:360px;margin:14px auto 0}
+.pc{width:6in;height:4in;box-sizing:border-box;padding:.22in .26in;background:#fff;color:#121316;font-family:Montserrat,Inter,sans-serif;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.18);position:relative;overflow:hidden;display:flex;flex-direction:column;transform-origin:top center}
+@media (max-width:620px){.pc{zoom:.58}}
+.pc small{display:block;font-size:7.5pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6b7079}
+.pc-top{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid #121316}
+.pc-top img{width:.55in;height:.55in;border-radius:50%}
+.pc-top b{display:block;font-family:'Saira Condensed',sans-serif;font-style:italic;font-weight:800;font-size:19pt;letter-spacing:.02em;line-height:1}
+.pc-top span{font-size:7pt;font-weight:800;letter-spacing:.3em;color:#6b7079}
+.pc-id{margin-left:auto;font-size:15pt;font-weight:800;letter-spacing:.04em;padding:4px 10px;border:2px solid #121316;border-radius:8px}
+.pc-morph{font-size:16pt;font-weight:800;letter-spacing:-.01em;margin-top:10px;line-height:1.1}
+.pc-genes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pc-genes i{font-style:normal;font-size:8pt;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gc);color:#121316;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pc-genes i.h{background:transparent;border:1.5px solid var(--gc);color:#333}
+.pc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.pc-grid div{border:1px solid #e3e5e9;border-radius:8px;padding:5px 8px}.pc-grid b{font-size:10.5pt}
+.pc-par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.pc-par span{font-size:8.5pt;font-weight:600;line-height:1.3}
+.pc-sold{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:auto;padding-bottom:8px}.pc-sold i{display:block;border-bottom:1.5px solid #121316;height:18px}
+.pc-foot{display:flex;justify-content:space-between;font-size:7.5pt;font-weight:700;color:#6b7079;border-top:1px solid #e3e5e9;padding-top:6px}
+.pc-bh{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #121316;padding-bottom:6px}.pc-bh b{font-size:11pt}.pc-bh img{width:.38in;height:.38in;border-radius:50%}
+.pc-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:6px;flex:1;min-height:0}
+.pc table{width:100%;border-collapse:collapse;font-size:7.5pt}.pc th{text-align:left;font-size:6.5pt;letter-spacing:.1em;text-transform:uppercase;color:#6b7079;border-bottom:1px solid #121316;padding:2px 3px}
+.pc td{border-bottom:1px solid #e3e5e9;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1.9in}
+.pc-cols p{font-size:7.5pt;margin:2px 0 6px;line-height:1.35}
+.pc-care{border-top:1px solid #e3e5e9;padding-top:4px}.pc-care p{font-size:7pt;margin:2px 0 0;line-height:1.35}
+@media print{
+ @page{size:6in 4in;margin:0}
+ body.pa-open>*:not(#printArea){display:none!important}
+ body.pa-open{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important}
+ html{background:#fff!important}
+ #printArea{position:static;padding:0;background:#fff;overflow:visible}
+ .pa-bar,.pa-tip{display:none!important}
+ .pa-cards{display:block;gap:0}
+ .pc{zoom:1!important;border-radius:0;box-shadow:none;page-break-after:always;break-after:page;margin:0}
+ .pc:last-child{page-break-after:auto;break-after:auto}
+}
 </style>
 </head>
 <body>
 <header class="top"><img id="brandlogo" alt=""><div><h1>Clutch Culture</h1><p>Ball pythons · Spotnose Leopard DG Clown VPI Axanthic project</p></div><button class="icb thm" data-act="theme" aria-label="Appearance" id="thmb"></button></header>
-<main id="view"></main><div id="auth" hidden></div>
+<main id="view"></main><div id="auth" hidden></div><div id="printArea" hidden></div>
 <nav class="tabs" aria-label="Sections">
 <button data-act="nav" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-act="nav" data-v="snakes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18c0-4 4-4 6-6s1-6 5-6 5 4 3 6-6 2-6 6 4 3 6 2"/></svg>Snakes</button>
@@ -468,7 +510,7 @@ const ST={r:[['vis','Visual'],['het','100% het'],['p66','66% het'],['p50','50% h
 const PASS={vis:1,het:.5,p66:1/3,p50:.25,single:.5,super:1};
 const STATUS=['Owned','Holdback','Shortlist','For sale','Sold'];
 const PSTEP=['Planned','Paired','Locked','Ovulated','Pre-lay shed','Laid','Hatched'];
-const S={snakes:[],logs:[],pairs:[],money:[],photos:[],fund:{}};
+const S={snakes:[],logs:[],pairs:[],money:[],photos:[],fund:{},card:{}};
 const UI={v:'home',snake:null,logFilter:'',odds:{m:'',f:'',eggs:6,t:new Set(GOAL)}};
 let db=null,assets=null,live=false,loaded=0;
 const pic=id=>id?'https://fczckkuefqfmenzlozpj.supabase.co/storage/v1/object/public/cc-photos/'+String(id).split('/').map(encodeURIComponent).join('/'):'';
@@ -728,10 +770,36 @@ function valSheet(){const mine=S.snakes.filter(s=>['Owned','Holdback','For sale'
  <div class="tbl" style="margin-top:12px">${mine.map(s=>`<div class="r"><button class="rmain" data-act="openSnake" data-id="${esc(s.id)}">${thumb(s)}<span class="rt"><b class="one">${esc(s.cid||s.name)}</b><span class="one muted small">${origOf(s)==='bred'?'Bred by us':(s.price?'Paid '+money(+s.price):'Paid: not set')}${s.source&&origOf(s)==='bought'?' · '+esc(s.source):''}</span></span></button><span class="odd"><b>${s.retail?money(+s.retail):'–'}</b><small>retail</small></span></div>`).join('')}</div>
  ${miss.length?`<p class="muted small">${miss.length} ${miss.length===1?'snake has':'snakes have'} no retail value yet. Set it under Edit snake.</p>`:''}</div>`)}
 
+/* ---------- Sale / record card (4x6) ---------- */
+const CARD_DEF={contact:'',care:'Hot spot 88-92°F · Cool side 78-80°F · Humidity 55-65%\nFeed every 7-10 days as a baby, 10-14 days as a subadult\nKeep a hide on each side and fresh water at all times'};
+function cardCfg(){return{...CARD_DEF,...(S.card||{})}}
+function geneLabel(x){if(x.t!=='r')return x.s==='super'?'Super '+x.g:x.g;return x.s==='vis'?x.g:(x.s==='het'?'het ':x.s==='p66'?'66% het ':'50% het ')+x.g}
+const fdn=s=>s?new Date(s+'T12:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}):'';
+function cardHTML(s){const c=cardCfg();const L=logsFor(s.id);
+ const feeds=L.filter(l=>l.type==='feed'||l.type==='refuse').slice(0,12);
+ const ws=L.filter(l=>l.weight).slice(0,6);const sheds=L.filter(l=>l.type==='shed').slice(0,5);
+ const sire=byId(s.sireId),dam=byId(s.damId);const w=weight(s);
+ const par=(x,txt)=>x?`${esc(x.cid||'')} ${esc(morph(x))}`:esc(txt||'Not listed');
+ const vis=(s.genes||[]).filter(x=>x.t!=='r'||x.s==='vis'),het=(s.genes||[]).filter(x=>x.t==='r'&&x.s!=='vis');
+ const front=`<div class="pc pc-f"><div class="pc-top"><img src="${LOGO_SM}" alt=""><div><b>CLUTCH CULTURE</b><span>BALL PYTHONS</span></div><div class="pc-id">${esc(s.cid||'')}</div></div>
+ <div class="pc-morph">${esc((vis.map(geneLabel).join(' '))||'Normal')}</div>
+ <div class="pc-genes">${vis.map(x=>`<i style="--gc:${GC[x.g]||'#999'}">${esc(geneLabel(x))}</i>`).join('')}${het.map(x=>`<i class="h" style="--gc:${GC[x.g]||'#999'}">${esc(geneLabel(x))}</i>`).join('')}</div>
+ <div class="pc-grid"><div><small>Sex</small><b>${esc(sexMark(s.sex))}</b></div><div><small>Hatched</small><b>${s.hatch?esc(fd(s.hatch)):'–'}</b></div><div><small>Weight</small><b>${w?esc(w.w)+'g':'–'}</b></div><div><small>Line</small><b>${esc(s.line||'–')}</b></div></div>
+ <div class="pc-par"><div><small>Sire</small><span>${par(sire,s.sire)}</span></div><div><small>Dam</small><span>${par(dam,s.dam)}</span></div></div>
+ <div class="pc-sold"><div><small>New keeper</small><i></i></div><div><small>Date sold</small><i></i></div></div>
+ <div class="pc-foot"><span>${esc(c.contact||'Clutch Culture Ball Pythons')}</span><span>Thank you for choosing us</span></div></div>`;
+ const back=`<div class="pc pc-b"><div class="pc-bh"><b>${esc(s.cid||'')} · Feeding &amp; care record</b><img src="${LOGO_SM}" alt=""></div>
+ <div class="pc-cols"><div><table><thead><tr><th>Date</th><th>Meal</th><th></th></tr></thead><tbody>${feeds.length?feeds.map(l=>`<tr><td>${esc(fdn(l.date))}</td><td>${esc(l.type==='refuse'?(l.notes||'Refused'):(l.prey||'Fed'))}</td><td>${l.type==='refuse'?'R':'✓'}</td></tr>`).join(''):'<tr><td colspan="3">No feeds logged yet</td></tr>'}</tbody></table></div>
+ <div><small>Weights</small><p>${ws.length?ws.map(l=>`${esc(fdn(l.date))}: ${esc(l.weight)}g`).join('<br>'):'–'}</p><small>Sheds</small><p>${sheds.length?sheds.map(l=>esc(fdn(l.date))+(l.notes?' ('+esc(l.notes)+')':'')).join('<br>'):'–'}</p></div></div>
+ <div class="pc-care"><small>Care</small><p>${esc(c.care).replace(/\n/g,'<br>')}</p></div></div>`;
+ return front+back}
+function saleCard(s){const el=document.getElementById('printArea');el.innerHTML=`<div class="pa-bar"><button data-act="paClose">Close</button><button data-act="cardCfg">Card settings</button><button class="primary" data-act="paPrint">Print / PDF</button></div><div class="pa-cards">${cardHTML(s)}</div><p class="pa-tip">Print on 4×6 cards, front and back. On iPhone: Print / PDF, then pinch out on the preview and Share to save a PDF.</p>`;el.hidden=false;document.body.classList.add('pa-open');scrollTo(0,0)}
+function cardCfgForm(){const c=cardCfg();openSheet(`<form data-form="cardcfg">${head('Card settings')}<label>Contact line (front of card)</label><input name="contact" value="${esc(c.contact)}" placeholder="Instagram, phone or MorphMarket store"><label>Care notes (back of card)</label><textarea name="care" rows="4">${esc(c.care)}</textarea><div class="row" style="margin-top:14px"><button class="primary" type="submit">Save</button></div></form>`)}
+
 /* ---------- action sheets ---------- */
 function actList(title,sub,items){openSheet(`<div>${head(title)}${sub?`<div class="muted small" style="margin-top:-4px">${sub}</div>`:''}<div class="alist">${items.map(([k,l,act,attrs='',cls=''])=>`<button class="${cls}" data-act="${act}" ${attrs}>${ic(k)}<span>${esc(l)}</span></button>`).join('')}</div></div>`)}
 function snMenu(s){const a=`data-id="${esc(s.id)}"`;actList(s.name||dname(s),esc([s.cid,s.status].filter(Boolean).join(' · ')),[
- ['eye','View record','openSnake',a],['fork','Quick log','qsheet',a],['edit','Edit snake','editSnake',a],['chart','Pairing odds','snOdds',a],['swap','Change status','snStatus',a],['copy','Duplicate','snDup',a],['trash','Delete snake','delSnake',a,'danger']])}
+ ['eye','View record','openSnake',a],['fork','Quick log','qsheet',a],['edit','Edit snake','editSnake',a],['chart','Pairing odds','snOdds',a],['tag','Sale card','saleCard',a],['swap','Change status','snStatus',a],['copy','Duplicate','snDup',a],['trash','Delete snake','delSnake',a,'danger']])}
 function statusSheet(s){openSheet(`<div>${head('Change status')}<div class="muted small" style="margin-top:-4px">${esc(dname(s))}</div><div class="alist">${STATUS.map(st=>`<button data-act="setStatus" data-id="${esc(s.id)}" data-v="${esc(st)}"${(s.status||'Owned')===st?' aria-pressed="true"':''}>${ic(st===(s.status||'Owned')?'check':'tag')}<span>${esc(st)}</span></button>`).join('')}</div></div>`)}
 function prMenu(p){const a=`data-id="${esc(p.id)}"`;actList((byId(p.male)?.cid||nm(p.male))+' × '+(byId(p.female)?.cid||nm(p.female)),esc([p.cid,p.status].filter(Boolean).join(' · ')),[
  ['edit','Edit pairing','editPair',a],['baby','Add babies from this clutch','addKids',a],['chart','Clutch odds','prOdds',a],['trash','Delete pairing','delPair',a,'danger']])}
@@ -965,6 +1033,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(k==='genepic'){const g=f.dataset.g;const file=f.querySelector('input[name=photo]').files[0];if(!file)return;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Uploading...';let asset;try{asset=await uploadPhoto(file)}catch(err){btn.disabled=false;btn.textContent='Save headshot';toast('Photo upload failed. Try again.');return}
   await save('photos',null,{gene:g,asset,date:today(),created:Date.now()});toast('Headshot saved')}
  if(k==='kids'){await addKidsSubmit(o)}
+ if(k==='cardcfg'){const body={contact:(o.contact||'').trim(),care:(o.care||'').trim()};S.card=body;if(db){try{await db.doc('settings/card').set(body)}catch(err){toast('Could not save')}}const s=byId(UI.cardId);if(s)saleCard(s);toast('Card updated')}
  if(k==='money'){o.desc=[o.cat,o.desc].filter(Boolean).join(': ');await save('money',null,clean({...o,amount:num('amount'),created:Date.now()}));toast('Saved to the fund')}
  if(k==='goal'){await saveGoal({goal:num('goal'),male:o.male});toast('Goal saved')}
  if(k==='pair'){const prev=id?S.pairs.find(p=>p.id===id):null;const pb=clean({...o,eggs:num('eggs'),slugs:num('slugs'),hatched:num('hatched'),created:prev?.created||Date.now()});if(!pb.cid&&prev?.cid)pb.cid=prev.cid;if(!pb.cid&&pb.laid)pb.cid=nextClutch(pb.laid);await save('pairs',id,pb);toast('Pairing saved')}
@@ -1000,6 +1069,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='valSheet'){closeSheet();valSheet()}
  else if(a==='osort'){UI.osort=b.dataset.v;render()}
  else if(a==='oall'){UI.oall=!UI.oall;render()}
+ else if(a==='saleCard'){closeSheet();UI.cardId=id;saleCard(byId(id))}
+ else if(a==='paClose'){const el=document.getElementById('printArea');el.hidden=true;el.innerHTML='';document.body.classList.remove('pa-open')}
+ else if(a==='paPrint'){window.print()}
+ else if(a==='cardCfg')cardCfgForm();
  else if(a==='chip'){UI.chip[b.dataset.k]=b.dataset.v;render()}
  else if(a==='schip'){UI.chip.snakes=b.dataset.v;render()}
  else if(a==='hchip'){UI.hseg='animals';UI.chip.husb=b.dataset.v;render()}
@@ -1054,6 +1127,7 @@ window.__boot=async()=>{const c=window.claude;if(c&&c.use)c.use('assets').then(a
  if(!db){loaded=-1;live=false;render();return}
  live=true;const slow=setTimeout(()=>{banner.slow=true;render()},10000);
  db.doc('settings/fund').onSnapshot(d=>{S.fund=d.exists?d.data():{};render()},()=>{});
+ db.doc('settings/card').onSnapshot(d=>{S.card=d.exists?d.data():{}},()=>{});
  const got={};for(const col of['snakes','logs','pairs','money','photos']){db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(col==='snakes')setTimeout(checkDeep,0);if(!s.metadata.fromCache&&!got[col]){got[col]=1;loaded++;if(loaded>=5){clearTimeout(slow);banner.slow=false}}render()},err=>{got[col]=1;loaded++;toast('Some records could not load');render()})}};
 /* ===== Supabase backend (replaces claude.ai storage) ===== */
 const SB_URL='https://fczckkuefqfmenzlozpj.supabase.co',SB_KEY='sb_publishable_cPkjUcsWS7ly7GiW3Xo1Vg_tQSay6i3';
